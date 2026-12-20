@@ -235,7 +235,7 @@ header,footer{position:fixed;left:36px;right:36px;display:flex;align-items:cente
  .detail .detailgrid{padding-top:92px}
 }
 @media(max-width:360px){.detail .detailbrand{font-size:8px;letter-spacing:.08em}}
-</style></head><body>
+</style><style>.shelf{touch-action:pan-y;-webkit-tap-highlight-color:transparent}.face{touch-action:pan-y}</style></head><body>
 <header><div class="brand"><a class="lbl" href="#" id="home">Shorya Gaur</a><i></i><span class="lbl">Personal Portfolio</span></div><nav class="nav"><a class="lbl" href="#films" id="films">Portfolio</a><a class="lbl" href="#about" id="about">About</a><a class="lbl" href="#journal" id="journal">Journal</a><button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i></button></nav></header>
 <div class="kanji left" aria-hidden="true">映画</div><div class="kanji right" aria-hidden="true">の記憶</div><div class="floor"></div><div id="probe"></div>
 <section class="shelf" id="shelf" aria-label="Portfolio shelf"><div class="stage" id="stage"></div></section>
@@ -302,9 +302,14 @@ for(let y=START;y<=END;y++){let el=document.createElement('div');el.className='t
 const circlePos=[[150,330,0],[340,600,120],[250,120,220],[90,760,300],[400,250,360],[260,860,420],[230,470,180]];
 const ns='http://www.w3.org/2000/svg', circles=circlePos.map(([x,y])=>{let el=document.createElementNS(ns,'circle');el.setAttribute('cx',x);el.setAttribute('cy',y);el.setAttribute('r',0);$('circles').append(el);return el});
 let sheetAnim=null,detailAnims=[],inkAnims=[],pendingOpen=false,flap=null,routeOpening=false;
-function coverRect(){return tapes[mod(Math.round(s),40)].cover.getBoundingClientRect()}
+function coverRect(){return tapes[mod(Math.round(T),40)].cover.getBoundingClientRect()}
 function insetRect(r){return 'inset('+Math.max(0,r.top)+'px '+Math.max(0,innerWidth-r.right)+'px '+Math.max(0,innerHeight-r.bottom)+'px '+Math.max(0,r.left)+'px round 3px)'}
-function openDetail(){if(opened)return;if(Math.abs(T-s)>.3){pendingOpen=true;return}T=Math.round(T);s=T;active=mod(s,5);caption(active,1,false);let f=films[active],c=cv[active], [id,x,y,w,h]=c,[url,W,HH]=SHEET[id];$('dsub').textContent=f[2]+' / '+f[3];$('dtitle').textContent=f[1];$('dmeta').textContent=f[4]+' / '+f[5].toUpperCase()+' / Shorya Gaur';$('dsyn').textContent=f[7];let im=$('posterImage');Object.entries({href:url,x:-x*474/w,y:-y*900/h,width:W*474/w,height:HH*900/h}).forEach(([k,v])=>im.setAttribute(k,v));im.setAttribute('href',art[active]);im.setAttribute('x',0);im.setAttribute('y',0);im.setAttribute('width',474);im.setAttribute('height',900);circles.forEach(c=>c.setAttribute('r',0));let rect=coverRect();opened=true;closing=false;
+function openDetail(selected=null,origin=null){
+if(opened)return;
+pendingOpen=false;
+if(selected!==null){active=selected;caption(active,1,false)}
+else{T=Math.round(T);s=T;active=mod(s,5);caption(active,1,false)}
+let f=films[active],c=cv[active], [id,x,y,w,h]=c,[url,W,HH]=SHEET[id];$('dsub').textContent=f[2]+' / '+f[3];$('dtitle').textContent=f[1];$('dmeta').textContent=f[4]+' / '+f[5].toUpperCase()+' / Shorya Gaur';$('dsyn').textContent=f[7];let im=$('posterImage');Object.entries({href:url,x:-x*474/w,y:-y*900/h,width:W*474/w,height:HH*900/h}).forEach(([k,v])=>im.setAttribute(k,v));im.setAttribute('href',art[active]);im.setAttribute('x',0);im.setAttribute('y',0);im.setAttribute('width',474);im.setAttribute('height',900);circles.forEach(c=>c.setAttribute('r',0));let rect=origin||coverRect();opened=true;closing=false;
 if(!routeOpening)history.pushState(null,'','#book/'+f[0]);
 const flapDelay=reduce?0:320;
 if(!reduce&&rect.width>0&&rect.height>0){
@@ -324,10 +329,51 @@ $('burger').onclick=()=>{let b=$('menu').classList.toggle('visible');$('burger')
 function info(kind){closeMenu();if(kind==='films')return;let isAbout=kind==='about';$('dsub').textContent='SHORYA GAUR / PORTFOLIO';$('dtitle').textContent=isAbout?'About the archive':'Journal';$('dmeta').textContent=isAbout?'1955 — 1990':'ARCHIVE NOTES';$('dsyn').textContent=isAbout?'A personal portfolio for Shorya Gaur, bringing together internships, hackathons, certificates, experience and projects.':'Add your latest portfolio updates and reflections here.';$('detail').classList.add('visible');opened=true;$('detail').scrollTop=0;$('close').focus()}
 ['about','journal'].forEach(id=>$(id).onclick=e=>{e.preventDefault();info(id)});document.querySelectorAll('[data-menu]').forEach(b=>b.onclick=()=>info(b.dataset.menu));
 let press=null;
-$('shelf').addEventListener('pointerdown',e=>{if(opened)return;pendingOpen=false;press={x:e.clientX,y:e.clientY,t:T,v:e.target.closest('.face')?.dataset.v};dragged=false;drag=press;});
-window.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;if(drag){let dx=e.clientX-drag.x;if(Math.abs(dx)>5){dragged=true;T=drag.t-dx/(ws+gap)}}let face=e.target.closest?.('.face');hover=face?Number(face.dataset.v):-1;let cur=$('cursor'),button=!!e.target.closest?.('button,a,.timeline');cur.className='cursor'+(button?' btn':face?(face.classList.contains('cv')&&Math.abs(rel(Number(face.dataset.v)))<.3?' open':' spine'):'');});
-window.addEventListener('pointerup',e=>{if(!drag)return;let p=drag;drag=null;if(dragged){T=Math.round(T);return}if(p.v!=null){let r=rel(Number(p.v));T=Math.round(s+r);if(Math.abs(T-s)<.015)openDetail();else pendingOpen=true}});
-window.addEventListener('pointercancel',()=>{drag=null;T=Math.round(T)});
+// The projected faces can be very narrow. Use their screen rectangles to
+// resolve a tap even when the browser hits the shelf behind a rotated face.
+function bookAt(x,y,preferred){
+ let hits=[];
+ for(let v=0;v<tapes.length;v++){
+  let t=tapes[v],r=rel(v);if(t.el.style.display==='none')continue;
+  let face=Math.abs(r)<.52?t.cover:t.spine,rect=face.getBoundingClientRect();
+  if(!rect.width||!rect.height)continue;
+  let pad=Math.min(7,Math.max(2,rect.width*.12));
+  if(x>=rect.left-pad&&x<=rect.right+pad&&y>=rect.top-4&&y<=rect.bottom+4){
+   hits.push({v,rect,dist:Math.abs(x-(rect.left+rect.right)/2),depth:Math.abs(r)});
+  }
+ }
+ hits.sort((a,b)=>a.depth-b.depth||a.dist-b.dist);
+ if(hits.length)return hits[0];
+ let face=preferred?.closest?.('.face');
+ if(face){let v=Number(face.dataset.v);return {v,rect:face.getBoundingClientRect()}}
+ return null;
+}
+$('shelf').addEventListener('pointerdown',e=>{
+ if(opened||!e.isPrimary||e.button!==0)return;
+ pendingOpen=false;let hit=bookAt(e.clientX,e.clientY,e.target);
+ press={x:e.clientX,y:e.clientY,t:T,hit,id:e.pointerId};dragged=false;drag=press;
+ try{$('shelf').setPointerCapture(e.pointerId)}catch(err){}
+});
+window.addEventListener('pointermove',e=>{
+ mx=e.clientX;my=e.clientY;
+ if(drag&&e.pointerId===drag.id){
+  let dx=e.clientX-drag.x;
+  if(Math.abs(dx)>8){dragged=true;T=drag.t-dx/(ws+gap)}
+ }
+ let face=e.target.closest?.('.face');hover=face?Number(face.dataset.v):-1;
+ let cur=$('cursor'),button=!!e.target.closest?.('button,a,.timeline');
+ cur.className='cursor'+(button?' btn':face?(face.classList.contains('cv')&&Math.abs(rel(Number(face.dataset.v)))<.3?' open':' spine'):'');
+});
+window.addEventListener('pointerup',e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ let p=drag;drag=null;press=null;
+ if(dragged){T=Math.round(T);return}
+ if(!p.hit||opened||Math.abs(e.clientY-p.y)>14)return;
+ let v=p.hit.v,r=rel(v);T=Math.round(s+r);
+ // Open directly from the tapped book, even during a shelf transition.
+ openDetail(v%5,p.hit.rect);
+});
+window.addEventListener('pointercancel',()=>{drag=null;press=null;T=Math.round(T)});
 $('shelf').addEventListener('wheel',e=>{if(opened)return;e.preventDefault();let delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;T+=delta/(ws+gap)*.5;clearTimeout(wheelTimer);wheelTimer=setTimeout(()=>T=Math.round(T),160)},{passive:false});
 function timelineJump(e){let r=$('timeline').getBoundingClientRect(),y=START+clamp((e.clientX-r.left)/r.width)*(END-START);let i=films.reduce((best,f,j)=>Math.abs(f[4]-y)<Math.abs(films[best][4]-y)?j:best,0);gotoIndex(i)}
 $('timeline').onclick=timelineJump;
@@ -365,7 +411,7 @@ window.addEventListener('resize',measure);measure();if(location.hash.startsWith(
 function frame(now){
 let dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;let ease=k=>reduce?1:1-Math.exp(-k*dt);s+=(T-s)*ease(drag?18:5.2);
 if(Math.abs(s)>160){let shift=Math.trunc(s/40)*40;s-=shift;T-=shift;if(drag)drag.t-=shift}
-let a=mod(Math.round(s),5);if(a!==active){let dir=Math.sign(T-s)||1;active=a;caption(a,dir)}
+let a=mod(Math.round(s),5);if(!opened&&a!==active){let dir=Math.sign(T-s)||1;active=a;caption(a,dir)}
 let cy=innerHeight*(innerWidth<768?.43:.41),on=Math.abs(mx-innerWidth/2)<.55*d&&Math.abs(my-cy)<.55*H&&Math.abs(T-s)<.3&&!opened;
 let ty=on?(mx-innerWidth/2)/(.55*d)*8:(mx-innerWidth/2)/innerWidth*4,tx=on?-(my-cy)/(H/2)*5:0;tiltY+=(ty-tiltY)*ease(7);tiltX+=(tx-tiltX)*ease(7);
 for(let v=0;v<40;v++){let t=tapes[v],r=rel(v),o=smooth(1-Math.abs(r)),B=Math.abs(r)<1?(r+Math.sin(Math.PI*r)/Math.PI)/2:Math.sign(r)*.5,u=r*(ws+gap)+(d-ws+1.4*gap)*B;
