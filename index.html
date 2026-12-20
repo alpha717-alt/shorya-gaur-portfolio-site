@@ -228,7 +228,14 @@ header,footer{position:fixed;left:36px;right:36px;display:flex;align-items:cente
 #linksDialog{border:1px solid var(--cobalt);background:var(--sheet);color:var(--ink);padding:24px;max-width:min(92vw,420px);font-family:var(--sans)}
 #linksDialog::backdrop{background:#14141466}#linksForm{display:grid;gap:14px}#linksForm h2{margin:0;color:var(--cobalt)}#linksForm label{display:grid;gap:5px}#linksForm input{width:100%;padding:8px;border:1px solid var(--muted);background:var(--paper);font:inherit}#linksForm button{border:1px solid var(--cobalt);padding:8px;color:var(--cobalt)}
 @media(max-width:767px){footer{flex-wrap:wrap;gap:8px}.motionToggle{bottom:42px;font-size:8px}.socials{gap:10px}}
-</style><style>html,body{cursor:auto!important}button,a,.face,.timeline,.burger,.motionToggle{cursor:pointer!important}input,textarea{cursor:text!important}.cursor{display:none!important}</style><style>.bookFlap{position:fixed;z-index:80;pointer-events:none;background-size:100% 100%;transform-origin:left center;border-radius:3px;backface-visibility:hidden;box-shadow:0 12px 35px #14141455}.copy .synopsis{white-space:pre-line}.copy .synopsis span{white-space:pre-line}.copy .synopsis{line-height:1.6}#shareStatus{font-size:10px}</style></head><body>
+</style><style>html,body{cursor:auto!important}button,a,.face,.timeline,.burger,.motionToggle{cursor:pointer!important}input,textarea{cursor:text!important}.cursor{display:none!important}</style><style>.bookFlap{position:fixed;z-index:80;pointer-events:none;background-size:100% 100%;transform-origin:left center;border-radius:3px;backface-visibility:hidden;box-shadow:0 12px 35px #14141455}.copy .synopsis{white-space:pre-line}.copy .synopsis span{white-space:pre-line}.copy .synopsis{line-height:1.6}#shareStatus{font-size:10px}</style><style id="mobile-detail-fix">
+@media(max-width:767px){
+ .detail .close{position:absolute;top:16px;left:16px;height:34px;white-space:nowrap}
+ .detail .detailbrand{position:absolute;top:62px;left:16px;right:16px;font-size:9px;line-height:1.4;letter-spacing:.12em;text-align:left;white-space:normal}
+ .detail .detailgrid{padding-top:92px}
+}
+@media(max-width:360px){.detail .detailbrand{font-size:8px;letter-spacing:.08em}}
+</style></head><body>
 <header><div class="brand"><a class="lbl" href="#" id="home">Shorya Gaur</a><i></i><span class="lbl">Personal Portfolio</span></div><nav class="nav"><a class="lbl" href="#films" id="films">Portfolio</a><a class="lbl" href="#about" id="about">About</a><a class="lbl" href="#journal" id="journal">Journal</a><button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i></button></nav></header>
 <div class="kanji left" aria-hidden="true">映画</div><div class="kanji right" aria-hidden="true">の記憶</div><div class="floor"></div><div id="probe"></div>
 <section class="shelf" id="shelf" aria-label="Portfolio shelf"><div class="stage" id="stage"></div></section>
